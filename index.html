@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDLC — Integrated Lifecycle</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #fff; color: #1a1a1a; padding: 32px 24px; max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+  .subtitle { font-size: 12px; color: #888; margin-bottom: 20px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; font-size: 11px; align-items: center; }
+  .legend-item { display: flex; align-items: center; gap: 5px; color: #555; }
+  .swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+  .wrap { display: flex; flex-direction: column; gap: 0; }
+  .step-row { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 4px; }
+  .phase-pill { width: 88px; min-width: 88px; text-align: center; padding: 6px 4px; font-size: 10px; font-weight: 600; border-radius: 4px; margin-top: 8px; flex-shrink: 0; letter-spacing: 0.02em; }
+  .ph-backlog   { background: #D3D1C7; color: #2C2C2A; }
+  .ph-discovery { background: #B4B2A9; color: #2C2C2A; }
+  .ph-plan      { background: #888780; color: #fff; }
+  .ph-build     { background: #5F5E5A; color: #fff; }
+  .ph-deliver   { background: #444441; color: #fff; }
+  .ph-adoption  { background: #2C2C2A; color: #fff; }
+  .steps-col { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .step { display: flex; align-items: flex-start; gap: 10px; }
+  .step-connector { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+  .step-num { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0; }
+  .step-line { width: 2px; flex: 1; min-height: 12px; background: #e0ddd6; }
+  .step-card { flex: 1; border-radius: 8px; border: 1px solid #e0ddd6; padding: 10px 12px; background: #fff; margin-bottom: 4px; }
+  .step-card.updated { border-color: #3B6D11; }
+  .step-title { font-size: 13px; font-weight: 600; color: #1a1a1a; margin-bottom: 5px; }
+  .step-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+  .badge { font-size: 10px; padding: 2px 7px; border-radius: 12px; font-weight: 500; }
+  .badge-pm      { background: #E6F1FB; color: #185FA5; }
+  .badge-eng     { background: #E1F5EE; color: #0F6E56; }
+  .badge-both    { background: #F1EFE8; color: #444441; }
+  .badge-updated { background: #EAF3DE; color: #3B6D11; }
+  .step-desc { font-size: 11px; color: #666; line-height: 1.55; margin-bottom: 6px; }
+  .step-output { font-size: 11px; color: #666; }
+  .step-output strong { color: #1a1a1a; font-weight: 500; }
+  .decision { font-size: 11px; margin-top: 6px; padding: 5px 8px; border-radius: 5px; background: #f5f4f0; border-left: 3px solid #ccc; color: #666; line-height: 1.4; }
+  .decision strong { color: #1a1a1a; font-weight: 500; }
+  .parallel-block { display: flex; gap: 8px; flex: 1; }
+  .parallel-card { flex: 1; border-radius: 8px; border: 1px solid #e0ddd6; padding: 10px 12px; background: #fff; }
+  .par-note { font-size: 10px; color: #3B6D11; font-style: italic; padding: 3px 7px; background: #EAF3DE; border-radius: 4px; display: inline-block; margin-bottom: 8px; }
+  .section-break { height: 8px; margin-left: 100px; border-left: 2px solid #e0ddd6; }
+  .footnote { margin-top: 14px; font-size: 10px; color: #999; padding-left: 100px; }
+</style>
+</head>
+<body>
+
+<h1>PDLC — Integrated Lifecycle</h1>
+<p class="subtitle">Engineering + Product Development Lifecycle · Blueprint Review and ORR are existing processes being updated/formalized</p>
+
+<div class="legend">
+  <div class="legend-item"><div class="swatch" style="background:#E6F1FB;border:1px solid #378ADD"></div>Product</div>
+  <div class="legend-item"><div class="swatch" style="background:#E1F5EE;border:1px solid #1D9E75"></div>Engineering</div>
+  <div class="legend-item"><div class="swatch" style="background:#F1EFE8;border:1px solid #888780"></div>Product + Eng</div>
+  <div class="legend-item"><div class="swatch" style="background:#EAF3DE;border:1px solid #3B6D11"></div>Updated process</div>
+</div>
+
+<div class="wrap">
+
+  <!-- BACKLOG -->
+  <div class="step-row">
+    <div class="phase-pill ph-backlog">Backlog</div>
+    <div class="steps-col">
+      <div class="step">
+        <div class="step-connector">
+          <div class="step-num" style="background:#F1EFE8;color:#444441">1</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-card">
+          <div class="step-title">Capture the idea</div>
+          <div class="step-meta"><span class="badge badge-pm">PM</span><span class="badge badge-eng">Engineering</span></div>
+          <div class="step-desc">Ideas can come from anyone — PM or Engineering. Once an idea surfaces, the engineer and their PM partner together to write the 1-Pager. Inputs include customer feedback, internal proposals, data insights, or engineering observations.</div>
+          <div class="step-output"><strong>Output:</strong> Draft 1-Pager</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="section-break"></div>
+
+  <!-- DISCOVERY -->
+  <div class="step-row">
+    <div class="phase-pill ph-discovery">Discovery</div>
+    <div class="steps-col">
+      <div class="step">
+        <div class="step-connector">
+          <div class="step-num" style="background:#E6F1FB;color:#185FA5">2</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-card">
+          <div class="step-title">Validate the problem + opportunity</div>
+          <div class="step-meta"><span class="badge badge-pm">PM</span><span class="badge badge-eng">Engineering</span></div>
+          <div class="step-desc">PM refines the 1-Pager and validates the opportunity, competitive landscape, and customer need. Engineering may run a POC if the problem is technically ambiguous or high-risk — this can happen before or after the 1-Pager is reviewed.</div>
+          <div class="step-output"><strong>Output:</strong> Completed 1-Pager + optional POC findings</div>
+          <div class="decision"><strong>Before moving on:</strong> 1-Pager is reviewed at the weekly PDLC meeting. PM drives. Head of Product + Head of Engineering must agree it's worth investing in.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="section-break"></div>
+
+  <!-- PLAN -->
+  <div class="step-row">
+    <div class="phase-pill ph-plan">Plan</div>
+    <div class="steps-col">
+      <div class="step">
+        <div class="step-connector">
+          <div class="step-num" style="background:#F1EFE8;color:#444441">3</div>
+          <div class="step-line"></div>
+        </div>
+        <div style="flex:1">
+          <div class="par-note">Product and Engineering work in parallel ↓</div>
+          <div class="parallel-block">
+            <div class="parallel-card">
+              <div class="step-title">Blueprint doc</div>
+              <div class="step-meta"><span class="badge badge-eng">Engineering</span><span class="badge badge-updated">updated process</span></div>
+              <div class="step-desc">Tech Lead documents the technical approach, architecture, dependencies, and risks. Reviewed in a weekly standing meeting open to all engineers. Senior Staff + Principal Engineers required.</div>
+              <div class="step-output"><strong>Output:</strong> Approved Blueprint</div>
+              <div class="decision"><strong>Before moving on:</strong> Design must be validated and risks addressed. Decision documented within 48hrs.</div>
+            </div>
+            <div class="parallel-card">
+              <div class="step-title">PRD</div>
+              <div class="step-meta"><span class="badge badge-pm">PM</span></div>
+              <div class="step-desc">PM defines scope, requirements, and success criteria. Blueprint review must be complete before the PRD can be approved.</div>
+              <div class="step-output"><strong>Output:</strong> Approved PRD</div>
+              <div class="decision"><strong>Before moving on:</strong> PRD reviewed at weekly PDLC. Blueprint must be approved first. Both must pass before Build begins.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="section-break"></div>
+
+  <!-- BUILD -->
+  <div class="step-row">
+    <div class="phase-pill ph-build">Build</div>
+    <div class="steps-col">
+      <div class="step">
+        <div class="step-connector">
+          <div class="step-num" style="background:#E1F5EE;color:#085041">4</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-card">
+          <div class="step-title">SDLC — Kickoff → Dev + Testing → API Reviews → Documentation</div>
+          <div class="step-meta"><span class="badge badge-eng">Engineering</span></div>
+          <div class="step-desc">Engineering executes the build. Kickoff aligns the team on scope and plan. Development and testing runs iteratively. API reviews and documentation are completed before moving on.</div>
+          <div class="step-output"><strong>Output:</strong> Working, tested, documented software</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-connector">
+          <div class="step-num" style="background:#EAF3DE;color:#173404">5</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-card updated">
+          <div class="step-title">Operational Readiness</div>
+          <div class="step-meta"><span class="badge badge-eng">Engineering</span><span class="badge badge-updated">updated process</span></div>
+          <div class="step-desc">Engineering fills out the readiness sections in the Blueprint doc. Required for all Public Preview and GA releases. Covers: Observability, Alerting, Runbooks, Resilience, Release Safety, and Scalability.</div>
+          <div class="step-output"><strong>Output:</strong> Blueprint readiness sections completed</div>
+          <div class="decision"><strong>Before moving on:</strong> ORR Board reviews readiness. Lightweight (≤24hr) / Standard (2–3d) / Deep (≤1wk) depending on risk. Accepted risks require VP+ approval + named owner + target date.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="section-break"></div>
+
+  <!-- DELIVER -->
+  <div class="step-row">
+    <div class="phase-pill ph-deliver">Deliver</div>
+    <div class="steps-col">
+      <div class="step">
+        <div class="step-connector">
+          <div class="step-num" style="background:#F1EFE8;color:#444441">6</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-card">
+          <div class="step-title">Deployment + Enablement</div>
+          <div class="step-meta"><span class="badge badge-eng">Engineering</span><span class="badge badge-pm">PM</span></div>
+          <div class="step-desc">Engineering deploys and handles technical enablement. PM leads GTM enablement. Both must be complete before launch.</div>
+          <div class="step-output"><strong>Output:</strong> Feature deployed, teams enabled</div>
+          <div class="decision"><strong>Before moving on:</strong> Launch Readiness reviewed at weekly PDLC. Driver: PM. Operational Readiness must be complete first. All product, technical, and GTM requirements must be met.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-connector">
+          <div class="step-num" style="background:#F1EFE8;color:#444441">7</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-card">
+          <div class="step-title">Launch</div>
+          <div class="step-meta"><span class="badge badge-both">PM + Eng</span></div>
+          <div class="step-desc">Feature is released to customers.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="section-break"></div>
+
+  <!-- ADOPTION -->
+  <div class="step-row">
+    <div class="phase-pill ph-adoption">Adoption</div>
+    <div class="steps-col">
+      <div class="step">
+        <div class="step-connector">
+          <div class="step-num" style="background:#F1EFE8;color:#444441">8</div>
+        </div>
+        <div class="step-card">
+          <div class="step-title">Track adoption + capture learnings</div>
+          <div class="step-meta"><span class="badge badge-both">PM + Eng</span></div>
+          <div class="step-desc">Monitor adoption metrics and customer feedback. Post-launch learnings feed back into the Backlog as new ideas — the cycle continues.</div>
+          <div class="step-output"><strong>Output:</strong> Adoption data + feedback → new Backlog items</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<p class="footnote">↻ Adoption feeds back into Backlog &nbsp;·&nbsp; Green = updated/formalized process &nbsp;·&nbsp; Not strictly sequential — stages may run in parallel or be revisited</p>
+
+</body>
+</html>
